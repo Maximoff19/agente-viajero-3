@@ -1,0 +1,13 @@
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+
+# Cachés y compilados de Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+

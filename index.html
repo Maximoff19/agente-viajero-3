@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyRoute - Encuentra la Mejor Ruta al Mejor Precio</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="/frontend/styles.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-plane"></i>
+                <span>SkyRoute</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home">Inicio</a></li>
+                <li><a href="#routes">Rutas</a></li>
+                <li><a href="#about">Nosotros</a></li>
+                <li><a href="#contact">Contacto</a></li>
+            </ul>
+            <div class="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Encuentra la Mejor Ruta al Mejor Precio</h1>
+            <p>Optimizamos tu viaje para que ahorres tiempo y dinero. Nuestra tecnología avanzada calcula la ruta más eficiente entre múltiples países.</p>
+            <div class="hero-cta">
+                <a href="#routes" class="cta-button">
+                    <i class="fas fa-route"></i>
+                    Calcular Ruta Ahora
+                </a>
+                <div class="hero-benefits">
+                    <span><i class="fas fa-clock"></i> Hasta 30% menos tiempo</span>
+                    <span><i class="fas fa-dollar-sign"></i> Hasta 25% menos costo</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Route Calculator Section -->
+    <section id="routes" class="route-calculator">
+        <div class="container">
+            <div class="section-header">
+                <h2>Calculadora de Rutas Inteligente</h2>
+                <p>Selecciona tus países de destino y descubre la ruta más eficiente</p>
+            </div>
+
+            <div class="calculator-content">
+                <div class="calculator-panel">
+                    <div class="country-selector">
+                        <h3>Agregar País de Destino</h3>
+                        
+                        <div class="destination-form">
+                            <div class="form-group">
+                                <label for="country-select">País:</label>
+                                <select id="country-select" class="form-select">
+                                    <option value="">Selecciona un país</option>
+                                    <option value="spain">🇪🇸 España</option>
+                                    <option value="peru">🇵🇪 Perú</option>
+                                    <option value="usa">🇺🇸 Estados Unidos</option>
+                                    <option value="italy">🇮🇹 Italia</option>
+                                    <option value="norway">🇳🇴 Noruega</option>
+                                    <option value="colombia">🇨🇴 Colombia</option>
+                                    <option value="costarica">🇨🇷 Costa Rica</option>
+                                    <option value="mexico">🇲🇽 México</option>
+                                    <option value="brazil">🇧🇷 Brasil</option>
+                                    <option value="argentina">🇦🇷 Argentina</option>
+                                    <option value="france">🇫🇷 Francia</option>
+                                    <option value="germany">🇩🇪 Alemania</option>
+                                    <option value="portugal">🇵🇹 Portugal</option>
+                                    <option value="uk">🇬🇧 Reino Unido</option>
+                                    <option value="canada">🇨🇦 Canadá</option>
+                                    <option value="chile">🇨🇱 Chile</option>
+                                </select>
+                            </div>
+                            
+                            <button id="add-destination" class="add-btn" disabled>
+                                <i class="fas fa-plus"></i>
+                                Agregar País
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="selected-destinations">
+                        <h3>Países Seleccionados (<span id="country-count">0</span>)</h3>
+                        <div id="selected-list"></div>
+                        <button id="clear-all" class="clear-btn">
+                            <i class="fas fa-trash"></i>
+                            Limpiar Todo
+                        </button>
+                    </div>
+
+                    <div class="calculate-section">
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <label for="n-nodes">N (8–16):</label>
+                            <input type="number" id="n-nodes" min="8" max="16" value="8" class="form-select" />
+                            <button id="generate-random" class="add-btn" style="margin-top:8px;">
+                                <i class="fas fa-dice"></i>
+                                Generar aleatorio (n)
+                            </button>
+                        </div>
+                        <div id="limit-note" class="result-item" style="display:none; background:#f8fafc; border:1px solid #e3e7ee; border-radius:10px; padding:10px; color:#34495e;">
+                            <i class="fas fa-info-circle"></i>
+                            <span id="limit-note-text">Se evaluarán todos los ciclos.</span>
+                        </div>
+                        <button id="calculate-route" class="calculate-btn" disabled>
+                            <i class="fas fa-route"></i>
+                            Calcular Ruta Óptima
+                        </button>
+                        <button id="list-cycles" class="calculate-btn" disabled>
+                            <i class="fas fa-infinity"></i>
+                            Ver Ciclos Hamiltonianos
+                        </button>
+                        <div id="best-cycle-summary" class="result-item" style="display:none; margin-top:10px; background:#f8fafc; border:1px solid #e3e7ee; border-radius:10px; padding:10px; color:#34495e;">
+                            <i class="fas fa-trophy"></i>
+                            <span id="best-cycle-text">Mejor ciclo aparecerá aquí tras el cálculo.</span>
+                        </div>
+                        <div id="loading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <span>Calculando la mejor ruta...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-container">
+                    <div id="map" class="map"></div>
+                    <div id="cycles-results" class="cycles-results" style="margin-top: 12px;"></div>
+                    <div id="matrix-results" class="matrix-display" style="margin-top: 12px;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>¿Por qué elegir SkyRoute?</h2>
+                <p>Nuestra tecnología avanzada te ayuda a encontrar la ruta más eficiente</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Algoritmos Inteligentes</h3>
+                    <p>Utilizamos algoritmos de optimización avanzados para encontrar la ruta más eficiente entre múltiples países.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Ahorro de Tiempo</h3>
+                    <p>Reduce significativamente el tiempo de viaje optimizando el orden de visita de tus destinos.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <h3>Reducción de Costos</h3>
+                    <p>Minimiza los costos de combustible y tiempo de vuelo con rutas optimizadas.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map"></i>
+                    </div>
+                    <h3>Visualización Clara</h3>
+                    <p>Ve tu ruta optimizada en un mapa interactivo con información detallada de cada tramo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-plane"></i>
+                        <span>SkyRoute</span>
+                    </div>
+                    <p>Optimizando rutas aéreas para un futuro más eficiente y sostenible.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Enlaces Rápidos</h4>
+                    <ul>
+                        <li><a href="#home">Inicio</a></li>
+                        <li><a href="#routes">Calculadora</a></li>
+                        <li><a href="#about">Nosotros</a></li>
+                        <li><a href="#contact">Contacto</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Servicios</h4>
+                    <ul>
+                        <li><a href="#">Optimización de Rutas</a></li>
+                        <li><a href="#">Análisis de Costos</a></li>
+                        <li><a href="#">Planificación de Vuelos</a></li>
+                        <li><a href="#">Consultoría Aérea</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contacto</h4>
+                    <div class="contact-info">
+                        <p><i class="fas fa-envelope"></i> info@skyroute.com</p>
+                        <p><i class="fas fa-phone"></i> +34 900 123 456</p>
+                        <p><i class="fas fa-map-marker-alt"></i> Madrid, España</p>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 SkyRoute. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.polylinedecorator/1.7.0/leaflet.polylineDecorator.min.js"></script>
+    <script src="/frontend/script.js"></script>
+</body>
+</html>
